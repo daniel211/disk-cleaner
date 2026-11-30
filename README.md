@@ -86,3 +86,7 @@ vốn đã có cùng quyền xóa tệp — công cụ này không bảo vệ tr
 - `static/` — giao diện.
 - `build_app.sh` — đóng gói thành `.app`.
 - `make_icon.py` — vẽ lại `AppIcon.icns` (cần Pillow): `python3 make_icon.py`, rồi build lại app.
+
+## Giấy phép
+
+[MIT](LICENSE)
