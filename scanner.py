@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import os
 import plistlib
+import re
 import shutil
 import stat
 import subprocess
@@ -30,6 +31,7 @@ CAT_XCODE = "Xcode & iOS Simulator"
 CAT_ANDROID = "Android & Gradle"
 CAT_PKG = "Cache trình quản lý gói (npm, Maven, CocoaPods…)"
 CAT_ELECTRON = "Cache của ứng dụng Electron/Chromium"
+CAT_AI = "Công cụ AI (Claude, Codex, Cursor, Gemini…)"
 CAT_LOG = "Log"
 CAT_TRASH = "Thùng rác"
 CAT_NODE = "Dự án: node_modules"
@@ -137,13 +139,56 @@ KNOWN = [
     (_home(".nvm/.cache"), "self", CAT_PKG, SAFE, "nvm tải lại khi cài Node", "nvm cache", ""),
     (_home(".cache"), "children", CAT_PKG, SAFE, "Công cụ tương ứng tạo lại", "~/.cache", ""),
 
+    # --- Công cụ AI. Chỉ liệt kê cache/bản tải về; KHÔNG đụng tới lịch sử hội thoại, bộ nhớ
+    #     (memory), cấu hình hay thông tin đăng nhập (~/.claude/projects, ~/.codex/sessions…).
+    (_home("Library/Application Support/Claude/vm_bundles"), "children", CAT_AI, CAUTION,
+     "Claude tải lại máy ảo (hơn 10 GB) khi dùng lại Cowork/phiên cục bộ", "Claude desktop — máy ảo",
+     "Thoát Claude trước khi xóa"),
+    (_home("Library/Application Support/Claude/claude-code"), "children", CAT_AI, CAUTION,
+     "Claude desktop tải lại bản Claude Code khi khởi động", "Claude desktop — bản Claude Code",
+     "Thoát Claude trước khi xóa"),
+    (_home("Library/Application Support/Claude/claude-code-vm"), "children", CAT_AI, CAUTION,
+     "Claude desktop tải lại khi khởi động", "Claude desktop — Claude Code cho máy ảo",
+     "Thoát Claude trước khi xóa"),
+    (_home(".claude/plugins/cache"), "self", CAT_AI, CAUTION,
+     "Claude Code tải lại plugin từ marketplace", "Claude Code — cache plugin",
+     "Có thể phải cài/đồng bộ lại plugin"),
+    (_home(".claude/file-history"), "self", CAT_AI, CAUTION,
+     "Không tạo lại được", "Claude Code — lịch sử tệp (rewind)",
+     "Mất khả năng hoàn tác tệp về các mốc của phiên cũ"),
+    (_home(".claude/shell-snapshots"), "self", CAT_AI, SAFE,
+     "Claude Code tạo lại mỗi phiên", "Claude Code — shell snapshots", ""),
+    (_home(".claude/cache"), "self", CAT_AI, SAFE, "Claude Code tạo lại", "Claude Code — cache", ""),
+    (_home(".claude/debug"), "self", CAT_AI, SAFE, "Claude Code ghi log mới", "Claude Code — debug log", ""),
+    (_home(".codex/cache"), "self", CAT_AI, SAFE, "Codex tải lại", "Codex — cache", ""),
+    (_home(".codex/.tmp"), "self", CAT_AI, SAFE, "Codex tạo lại", "Codex — tệp tạm", "Nên thoát Codex trước"),
+    (_home(".codex/tmp"), "self", CAT_AI, SAFE, "Codex tạo lại", "Codex — tệp tạm", "Nên thoát Codex trước"),
+    (_home(".codex/shell_snapshots"), "self", CAT_AI, SAFE, "Codex tạo lại mỗi phiên",
+     "Codex — shell snapshots", ""),
+    (_home(".codex/packages"), "children", CAT_AI, CAUTION,
+     "Codex tải lại khi khởi động/cập nhật", "Codex — gói runtime", "Thoát Codex trước khi xóa"),
+    (_home(".gemini/tmp"), "children", CAT_AI, CAUTION,
+     "Không tạo lại được", "Gemini CLI — dữ liệu tạm theo dự án",
+     "Chứa lịch sử chat và checkpoint của Gemini CLI cho dự án này"),
+    (_home(".ollama/models"), "self", CAT_AI, CAUTION, "ollama pull lại model", "Ollama — model",
+     "Tải lại có thể rất lâu"),
+    (_home(".lmstudio/models"), "children", CAT_AI, CAUTION, "Tải lại model trong LM Studio",
+     "LM Studio — model", "Tải lại có thể rất lâu"),
+
     (_home("Library/Logs"), "children", CAT_LOG, SAFE, "Ứng dụng ghi log mới", "Log", ""),
     (_home(".Trash"), "contents", CAT_TRASH, CAUTION,
      "Không khôi phục được sau khi dọn", "Thùng rác", "Tương đương Empty Trash"),
 ]
 
 ELECTRON_SUBDIRS = ["Cache", "Code Cache", "GPUCache", "CachedData", "CachedExtensionVSIXs",
-                    "Service Worker/CacheStorage", "Service Worker/ScriptCache"]
+                    "Service Worker/CacheStorage", "Service Worker/ScriptCache",
+                    "GraphiteDawnCache", "DawnGraphiteCache", "DawnWebGPUCache", "Crashpad"]
+
+# Cache nằm ở vị trí chung (~/Library/Caches, ~/.cache, Application Support) nhưng thuộc về
+# công cụ AI thì được gom vào nhóm CAT_AI cho dễ chọn.
+AI_NAME = re.compile(r"claude|anthropic|openai|codex|chatgpt|copilot|gemini|antigravity|windsurf|codeium"
+                     r"|ollama|lmstudio|lm-studio|huggingface|^cursor|todesktop", re.I)
+AI_SHARED_PARENTS = (_home("Library/Caches"), _home(".cache"))
 
 # ---------------------------------------------------------------------------
 # 2) Thư mục sinh ra trong các dự án code
@@ -286,7 +331,8 @@ def _collect_known() -> list[Item]:
                 if e.is_symlink():
                     continue
                 lab = f"{label}: {e.name}" if label else e.name
-                out.append(Item(_h(e.path), e.path, cat, lab, level, regen, note=note))
+                is_ai = path in AI_SHARED_PARENTS and AI_NAME.search(e.name)
+                out.append(Item(_h(e.path), e.path, CAT_AI if is_ai else cat, lab, level, regen, note=note))
         else:
             out.append(Item(_h(path), path, cat, label, level, regen,
                             mode="contents" if kind == "contents" else "tree", note=note))
@@ -305,7 +351,8 @@ def _collect_known() -> list[Item]:
         for sub in ELECTRON_SUBDIRS:
             p = os.path.join(app.path, sub)
             if os.path.isdir(p) and not os.path.islink(p):
-                out.append(Item(_h(p), p, CAT_ELECTRON, f"{app.name} — {sub}", SAFE,
+                cat = CAT_AI if AI_NAME.search(app.name) else CAT_ELECTRON
+                out.append(Item(_h(p), p, cat, f"{app.name} — {sub}", SAFE,
                                 "Ứng dụng tự tạo lại khi chạy",
                                 note="Nên thoát ứng dụng trước khi xóa"))
     return out

@@ -62,6 +62,7 @@ build folders there. Quit Xcode, Android Studio and similar apps before deleting
 | Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, Archives*, Simulator devices* |
 | Android & Gradle | `~/.gradle/caches`, wrapper, AVDs*, system images* |
 | Package managers | npm, yarn, pnpm, Maven `~/.m2`, CocoaPods, pub, cargo, go, `~/.cache/*` |
+| AI tools | caches of Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; the Claude VM image*, Codex runtime packages*, Ollama/LM Studio models* |
 | Inside projects | `node_modules`, `build`, `dist`, `target`, `.build`, `.dart_tool`, `Pods`, `.gradle`, venv*… |
 | Other | `~/Library/Logs`, Trash* |
 
@@ -70,6 +71,9 @@ is slow. Everything else is **safe** (labelled "an toàn").
 
 Folders with ambiguous names (`build`, `dist`, `target`, `bin`, `obj`) are listed only when a project marker file
 sits next to them (`build.gradle`, `package.json`, `pom.xml`…) **and** git does not track them as source.
+
+For AI tools, only caches and downloaded runtimes are listed. Conversation history, memory, settings and
+credentials (`~/.claude/projects`, `~/.codex/sessions`…) are never listed.
 
 To add or remove scan locations, edit `KNOWN` and `PROJECT_RULES` in `scanner.py`.
 

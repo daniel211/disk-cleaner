@@ -55,6 +55,7 @@ Nên thoát Xcode, Android Studio… trước khi xóa cache của chúng.
 | Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, Archives*, thiết bị Simulator* |
 | Android & Gradle | `~/.gradle/caches`, wrapper, AVD*, system-images* |
 | Trình quản lý gói | npm, yarn, pnpm, Maven `~/.m2`, CocoaPods, pub, cargo, go, `~/.cache/*` |
+| Công cụ AI | cache của Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; máy ảo của Claude*, gói runtime của Codex*, model Ollama/LM Studio* |
 | Trong dự án | `node_modules`, `build`, `dist`, `target`, `.build`, `.dart_tool`, `Pods`, `.gradle`, venv*… |
 | Khác | `~/Library/Logs`, Thùng rác* |
 
@@ -62,6 +63,9 @@ Nên thoát Xcode, Android Studio… trước khi xóa cache của chúng.
 
 Thư mục có tên dễ nhầm (`build`, `dist`, `target`, `bin`, `obj`) chỉ được liệt kê khi bên cạnh có tệp
 đánh dấu dự án (`build.gradle`, `package.json`, `pom.xml`…) **và** không bị git theo dõi như mã nguồn.
+
+Với công cụ AI, tiện ích chỉ liệt kê cache và các bản tải về. Lịch sử hội thoại, bộ nhớ (memory), cấu hình và
+thông tin đăng nhập (`~/.claude/projects`, `~/.codex/sessions`…) không bao giờ được liệt kê.
 
 Thêm/bớt vị trí quét: sửa `KNOWN` và `PROJECT_RULES` trong `scanner.py`.
 
