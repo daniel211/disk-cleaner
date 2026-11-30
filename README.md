@@ -2,6 +2,8 @@
 
 # Disk Cleaner
 
+**Tiếng Việt** · [English](README.en.md)
+
 Tiện ích nhỏ chạy cục bộ trên macOS để tìm và xóa các thư mục/tệp tạm mà ứng dụng tự tạo lại được:
 cache, output build, gói phụ thuộc đã tải… Hữu ích nhất cho máy lập trình (Xcode, Android, Node, Flutter, Maven…).
 
@@ -15,7 +17,7 @@ cache, output build, gói phụ thuộc đã tải… Hữu ích nhất cho máy
 ## Cài đặt
 
 ```bash
-git clone <URL của repo này> disk-cleaner
+git clone https://github.com/daniel211/disk-cleaner.git
 cd disk-cleaner
 bash build_app.sh
 ```
