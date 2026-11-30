@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk Cleaner</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>Disk Cleaner</h1>
+    <p class="sub">Tìm cache, thư mục build và tệp tạm có thể xóa — những thứ ứng dụng tự tạo lại được.</p>
+  </div>
+  <div class="top-actions">
+    <button id="quitBtn" class="btn" type="button" title="Tắt Disk Cleaner">Thoát</button>
+    <button id="scanBtn" class="btn primary" type="button">Quét</button>
+  </div>
+</header>
+
+<section class="disk" aria-label="Dung lượng ổ đĩa">
+  <div class="disk-nums">
+    <div><span class="k">Còn trống</span><strong id="diskFree">–</strong></div>
+    <div><span class="k">Đã dùng</span><strong id="diskUsed">–</strong></div>
+    <div><span class="k">Có thể thu hồi</span><strong id="reclaimAll">–</strong></div>
+    <div><span class="k">Trong đó an toàn</span><strong id="reclaimSafe">–</strong></div>
+  </div>
+  <div class="bar" role="img" aria-label="Tỉ lệ sử dụng ổ đĩa">
+    <div id="barUsed" class="seg used"></div><div id="barReclaim" class="seg reclaim"></div>
+  </div>
+  <p id="progress" class="progress" aria-live="polite"></p>
+</section>
+
+<section id="result" class="result" hidden></section>
+
+<section class="filters">
+  <input id="search" type="search" placeholder="Lọc theo tên hoặc đường dẫn…" autocomplete="off">
+  <label>Tối thiểu
+    <select id="minSize">
+      <option value="1">1 MB</option>
+      <option value="10">10 MB</option>
+      <option value="100" selected>100 MB</option>
+      <option value="1024">1 GB</option>
+    </select>
+  </label>
+  <label class="chk"><input id="showCaution" type="checkbox" checked> Hiện mục “cân nhắc”</label>
+  <span class="spacer"></span>
+  <button id="selSafe" class="btn" type="button">Chọn tất cả mục an toàn</button>
+  <button id="selNone" class="btn" type="button">Bỏ chọn</button>
+</section>
+
+<main id="groups"><p class="empty">Bấm <b>Quét</b> để bắt đầu. Việc quét chỉ đọc, không xóa gì.</p></main>
+
+<footer class="actionbar">
+  <span id="selInfo">Chưa chọn mục nào</span>
+  <button id="delBtn" class="btn danger" type="button" disabled>Xóa vĩnh viễn…</button>
+</footer>
+
+<dialog id="confirm">
+  <h2>Xóa vĩnh viễn các mục đã chọn?</h2>
+  <p id="confirmSummary"></p>
+  <ul id="confirmList"></ul>
+  <p id="confirmWarn" class="warn" hidden></p>
+  <p class="muted">Các mục bị xóa hẳn, không vào Thùng rác và không hoàn tác được.</p>
+  <div class="dlg-actions">
+    <button id="confirmCancel" class="btn" type="button">Hủy</button>
+    <button id="confirmOk" class="btn danger" type="button">Xóa</button>
+  </div>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
