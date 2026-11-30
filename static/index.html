@@ -10,22 +10,26 @@
 <header class="top">
   <div class="title">
     <h1>Disk Cleaner</h1>
-    <p class="sub">Tìm cache, thư mục build và tệp tạm có thể xóa — những thứ ứng dụng tự tạo lại được.</p>
+    <p class="sub" data-i18n="tagline">Tìm cache, thư mục build và tệp tạm có thể xóa — những thứ ứng dụng tự tạo lại được.</p>
   </div>
   <div class="top-actions">
-    <button id="quitBtn" class="btn" type="button" title="Tắt Disk Cleaner">Thoát</button>
+    <select id="lang" aria-label="Ngôn ngữ / Language">
+      <option value="vi">Tiếng Việt</option>
+      <option value="en">English</option>
+    </select>
+    <button id="quitBtn" class="btn" type="button" data-i18n="quit" data-i18n-title="quitTitle" title="Tắt Disk Cleaner">Thoát</button>
     <button id="scanBtn" class="btn primary" type="button">Quét</button>
   </div>
 </header>
 
-<section class="disk" aria-label="Dung lượng ổ đĩa">
+<section class="disk" data-i18n-aria="diskAria" aria-label="Dung lượng ổ đĩa">
   <div class="disk-nums">
-    <div><span class="k">Còn trống</span><strong id="diskFree">–</strong></div>
-    <div><span class="k">Đã dùng</span><strong id="diskUsed">–</strong></div>
-    <div><span class="k">Có thể thu hồi</span><strong id="reclaimAll">–</strong></div>
-    <div><span class="k">Trong đó an toàn</span><strong id="reclaimSafe">–</strong></div>
+    <div><span class="k" data-i18n="free">Còn trống</span><strong id="diskFree">–</strong></div>
+    <div><span class="k" data-i18n="used">Đã dùng</span><strong id="diskUsed">–</strong></div>
+    <div><span class="k" data-i18n="reclaimable">Có thể thu hồi</span><strong id="reclaimAll">–</strong></div>
+    <div><span class="k" data-i18n="reclaimSafe">Trong đó an toàn</span><strong id="reclaimSafe">–</strong></div>
   </div>
-  <div class="bar" role="img" aria-label="Tỉ lệ sử dụng ổ đĩa">
+  <div class="bar" role="img" data-i18n-aria="barAria" aria-label="Tỉ lệ sử dụng ổ đĩa">
     <div id="barUsed" class="seg used"></div><div id="barReclaim" class="seg reclaim"></div>
   </div>
   <p id="progress" class="progress" aria-live="polite"></p>
@@ -34,8 +38,8 @@
 <section id="result" class="result" hidden></section>
 
 <section class="filters">
-  <input id="search" type="search" placeholder="Lọc theo tên hoặc đường dẫn…" autocomplete="off">
-  <label>Tối thiểu
+  <input id="search" type="search" data-i18n-ph="searchPh" placeholder="Lọc theo tên hoặc đường dẫn…" autocomplete="off">
+  <label><span data-i18n="minSize">Tối thiểu</span>
     <select id="minSize">
       <option value="1">1 MB</option>
       <option value="10">10 MB</option>
@@ -43,28 +47,28 @@
       <option value="1024">1 GB</option>
     </select>
   </label>
-  <label class="chk"><input id="showCaution" type="checkbox" checked> Hiện mục “cân nhắc”</label>
+  <label class="chk"><input id="showCaution" type="checkbox" checked> <span data-i18n="showCaution">Hiện mục “cân nhắc”</span></label>
   <span class="spacer"></span>
-  <button id="selSafe" class="btn" type="button">Chọn tất cả mục an toàn</button>
-  <button id="selNone" class="btn" type="button">Bỏ chọn</button>
+  <button id="selSafe" class="btn" type="button" data-i18n="selSafe">Chọn tất cả mục an toàn</button>
+  <button id="selNone" class="btn" type="button" data-i18n="selNone">Bỏ chọn</button>
 </section>
 
-<main id="groups"><p class="empty">Bấm <b>Quét</b> để bắt đầu. Việc quét chỉ đọc, không xóa gì.</p></main>
+<main id="groups"></main>
 
 <footer class="actionbar">
   <span id="selInfo">Chưa chọn mục nào</span>
-  <button id="delBtn" class="btn danger" type="button" disabled>Xóa vĩnh viễn…</button>
+  <button id="delBtn" class="btn danger" type="button" data-i18n="deleteBtn" disabled>Xóa vĩnh viễn…</button>
 </footer>
 
 <dialog id="confirm">
-  <h2>Xóa vĩnh viễn các mục đã chọn?</h2>
+  <h2 data-i18n="confirmTitle">Xóa vĩnh viễn các mục đã chọn?</h2>
   <p id="confirmSummary"></p>
   <ul id="confirmList"></ul>
   <p id="confirmWarn" class="warn" hidden></p>
-  <p class="muted">Các mục bị xóa hẳn, không vào Thùng rác và không hoàn tác được.</p>
+  <p class="muted" data-i18n="confirmNote">Các mục bị xóa hẳn, không vào Thùng rác và không hoàn tác được.</p>
   <div class="dlg-actions">
-    <button id="confirmCancel" class="btn" type="button">Hủy</button>
-    <button id="confirmOk" class="btn danger" type="button">Xóa</button>
+    <button id="confirmCancel" class="btn" type="button" data-i18n="cancel">Hủy</button>
+    <button id="confirmOk" class="btn danger" type="button" data-i18n="confirmOk">Xóa</button>
   </div>
 </dialog>
 

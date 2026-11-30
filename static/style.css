@@ -47,7 +47,7 @@ h2 { margin: 0 0 8px; font-size: 17px; }
 .result .freed { color: var(--safe); font-weight: 600; }
 
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 10px; }
-.filters input[type=search], .filters select {
+.filters input[type=search], .filters select, #lang {
   font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--panel); color: var(--text);
 }

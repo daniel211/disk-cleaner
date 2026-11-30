@@ -15,7 +15,8 @@ caches, build output, downloaded dependencies and the like. It is most useful on
 > **Warning:** deletion is **permanent** (items do not go to the Trash). Read the list before you confirm.
 > The software is provided as is; you use it at your own risk.
 
-The interface is currently in Vietnamese. The button names you need are given below.
+The interface is available in Vietnamese and English. It starts in Vietnamese; pick **English** in the language
+selector at the top right, and the choice is remembered.
 
 ## Install
 
@@ -44,12 +45,12 @@ python3 scanner.py
 ## Usage
 
 1. Open the app — your browser opens the interface at `127.0.0.1:8765`.
-2. Click **Quét** (Scan). It is read-only and takes about 1–2 minutes.
-3. Tick the items to clean, click **Xóa vĩnh viễn…** (Delete permanently…), then confirm with **Xóa** (Delete).
-4. Click **Thoát** (Quit) when done. If you only close the tab, the app shuts down by itself after about 10 minutes.
+2. Click **Scan**. It is read-only and takes about 1–2 minutes.
+3. Tick the items to clean, click **Delete permanently…**, then confirm with **Delete**.
+4. Click **Quit** when done. If you only close the tab, the app shuts down by itself after about 10 minutes.
 
-Other controls: **Chọn tất cả mục an toàn** selects every safe item currently shown, **Bỏ chọn** clears the
-selection, and **Hiện trong Finder** reveals an item in Finder.
+Other controls: **Select all safe items** selects every safe item currently shown, **Clear selection** clears the
+selection, and **Show in Finder** reveals an item in Finder.
 
 On first run macOS may ask for access to Documents, Desktop and Downloads, because the app looks for project
 build folders there. Quit Xcode, Android Studio and similar apps before deleting their caches.
@@ -66,8 +67,8 @@ build folders there. Quit Xcode, Android Studio and similar apps before deleting
 | Inside projects | `node_modules`, `build`, `dist`, `target`, `.build`, `.dart_tool`, `Pods`, `.gradle`, venv*… |
 | Other | `~/Library/Logs`, Trash* |
 
-`*` = **caution** level (labelled "cân nhắc"): it can be recreated, but the data inside is lost or the download
-is slow. Everything else is **safe** (labelled "an toàn").
+`*` = **caution** level: it can be recreated, but the data inside is lost or the download is slow.
+Everything else is **safe**.
 
 Folders with ambiguous names (`build`, `dist`, `target`, `bin`, `obj`) are listed only when a project marker file
 sits next to them (`build.gradle`, `package.json`, `pom.xml`…) **and** git does not track them as source.
@@ -98,6 +99,7 @@ account has the same ability to delete files — this tool does not protect agai
 
 - `scanner.py` — scan rules, size measurement, deletion.
 - `server.py` — local HTTP server.
+- `i18n.py` — English translations for server-generated text (interface strings live in `static/app.js`).
 - `static/` — the interface.
 - `build_app.sh` — packages everything as a `.app`.
 - `make_icon.py` — redraws `AppIcon.icns` (needs Pillow): run `python3 make_icon.py`, then rebuild the app.

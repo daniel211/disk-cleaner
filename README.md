@@ -10,6 +10,7 @@ cache, output build, gói phụ thuộc đã tải… Hữu ích nhất cho máy
 - Chỉ cần Python 3.9+ có sẵn trên máy, **không cài thêm thư viện nào**.
 - Chạy hoàn toàn trên máy bạn, không gửi dữ liệu đi đâu.
 - Không tự xóa gì: bạn quét, xem danh sách, tự chọn rồi xác nhận.
+- Giao diện tiếng Việt hoặc tiếng Anh, đổi bằng ô chọn ngôn ngữ ở góc trên bên phải.
 
 > **Lưu ý:** thao tác xóa là **vĩnh viễn** (không qua Thùng rác). Hãy đọc danh sách trước khi xác nhận.
 > Phần mềm được cung cấp nguyên trạng, bạn tự chịu trách nhiệm khi sử dụng.
@@ -89,6 +90,7 @@ vốn đã có cùng quyền xóa tệp — công cụ này không bảo vệ tr
 
 - `scanner.py` — quy tắc quét, đo dung lượng, xóa.
 - `server.py` — server HTTP cục bộ.
+- `i18n.py` — bản dịch tiếng Anh cho chuỗi do server sinh ra (chuỗi của giao diện nằm trong `static/app.js`).
 - `static/` — giao diện.
 - `build_app.sh` — đóng gói thành `.app`.
 - `make_icon.py` — vẽ lại `AppIcon.icns` (cần Pillow): `python3 make_icon.py`, rồi build lại app.

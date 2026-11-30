@@ -11,7 +11,7 @@ PY="$(command -v python3 || echo /usr/bin/python3)"
 mkdir -p "$DEST"
 [ -d "$APP" ] && rm -r "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/static"
-cp "$SRC/server.py" "$SRC/scanner.py" "$APP/Contents/Resources/"
+cp "$SRC/server.py" "$SRC/scanner.py" "$SRC/i18n.py" "$APP/Contents/Resources/"
 cp "$SRC/AppIcon.icns" "$APP/Contents/Resources/"
 cp "$SRC/static/index.html" "$SRC/static/app.js" "$SRC/static/style.css" "$APP/Contents/Resources/static/"
 

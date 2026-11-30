@@ -21,6 +21,7 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from i18n import LANGS, translate_snapshot
 from scanner import Cleaner
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -88,7 +89,9 @@ class Handler(BaseHTTPRequestHandler):
             if not self._authed():  # danh sách đường dẫn cũng là thông tin riêng tư
                 return self._json(403, {"error": "forbidden"})
             LAST_SEEN[0] = time.time()
-            return self._json(200, CLEANER.snapshot())
+            query = self.path.partition("?")[2]
+            lang = "en" if "lang=en" in query.split("&") else LANGS[0]
+            return self._json(200, translate_snapshot(CLEANER.snapshot(), lang))
         self._json(404, {"error": "not found"})
 
     def do_POST(self):

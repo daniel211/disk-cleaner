@@ -16,6 +16,89 @@ const TOKEN = (() => {
 const $ = (id) => document.getElementById(id);
 let timer = null;
 
+// ---------------------------------------------------------------------------
+// Ngôn ngữ giao diện. Chuỗi do server sinh (tên nhóm, cách tạo lại…) được server dịch
+// theo tham số ?lang=; phần dưới đây là các chuỗi của riêng giao diện.
+// ---------------------------------------------------------------------------
+const I18N = {
+  vi: {
+    tagline: "Tìm cache, thư mục build và tệp tạm có thể xóa — những thứ ứng dụng tự tạo lại được.",
+    quit: "Thoát", quitTitle: "Tắt Disk Cleaner", diskAria: "Dung lượng ổ đĩa", barAria: "Tỉ lệ sử dụng ổ đĩa",
+    free: "Còn trống", used: "Đã dùng", reclaimable: "Có thể thu hồi", reclaimSafe: "Trong đó an toàn",
+    searchPh: "Lọc theo tên hoặc đường dẫn…", minSize: "Tối thiểu", showCaution: "Hiện mục “cân nhắc”",
+    selSafe: "Chọn tất cả mục an toàn", selNone: "Bỏ chọn", deleteBtn: "Xóa vĩnh viễn…",
+    confirmTitle: "Xóa vĩnh viễn các mục đã chọn?",
+    confirmNote: "Các mục bị xóa hẳn, không vào Thùng rác và không hoàn tác được.",
+    cancel: "Hủy", confirmOk: "Xóa",
+    scan: "Quét", rescan: "Quét lại", scanning: "Đang quét…",
+    emptyStart: "Bấm Quét để bắt đầu. Việc quét chỉ đọc, không xóa gì.",
+    emptyNone: "Không tìm thấy mục nào đáng kể.", emptyFilter: "Không có mục nào khớp bộ lọc.",
+    items: (n) => `${n} mục`, safe: "an toàn", caution: "cân nhắc",
+    selectGroup: (c) => "Chọn cả nhóm " + c, selectItem: (l) => "Chọn " + l,
+    regen: "Tạo lại: ", reveal: "Hiện trong Finder",
+    today: "sửa hôm nay", daysAgo: (n) => `sửa ${n} ngày trước`,
+    monthsAgo: (n) => `sửa ${n} tháng trước`, yearsAgo: (n) => `sửa ${n} năm trước`,
+    selected: (n, s) => `Đã chọn ${n} mục — ${s}`, selectedNone: "Chưa chọn mục nào",
+    resultTitle: "Kết quả dọn dẹp", freed: (s) => `Dung lượng trống tăng ${s}. `,
+    deletedCount: (a, b) => `Đã xóa ${a}/${b} mục.`,
+    notDeleted: "Các mục chưa xóa hết (thường do ứng dụng đang chạy hoặc macOS bảo vệ):",
+    skipped: "bỏ qua", errors: (n) => `${n} lỗi`,
+    confirmSummary: (n, s) => `${n} mục, tổng cộng ${s}.`, andMore: (n) => `… và ${n} mục khác`,
+    confirmWarn: (n) => `Có ${n} mục loại “cân nhắc” (simulator, emulator, archive, Thùng rác…) — dữ liệu bên trong không tự tạo lại được.`,
+    badSession: "Phiên không hợp lệ hoặc đã hết hạn. Hãy mở lại Disk Cleaner từ ứng dụng (hoặc chạy lại server.py).",
+    stopped: "Disk Cleaner đã tắt — hãy mở lại ứng dụng.", quitDone: "Disk Cleaner đã tắt. Bạn có thể đóng tab này.",
+  },
+  en: {
+    tagline: "Find caches, build folders and temporary files you can delete — things your apps recreate on their own.",
+    quit: "Quit", quitTitle: "Shut down Disk Cleaner", diskAria: "Disk space", barAria: "Disk usage",
+    free: "Free", used: "Used", reclaimable: "Reclaimable", reclaimSafe: "Of which safe",
+    searchPh: "Filter by name or path…", minSize: "Minimum", showCaution: "Show “caution” items",
+    selSafe: "Select all safe items", selNone: "Clear selection", deleteBtn: "Delete permanently…",
+    confirmTitle: "Permanently delete the selected items?",
+    confirmNote: "Items are removed for good. They do not go to the Trash and this cannot be undone.",
+    cancel: "Cancel", confirmOk: "Delete",
+    scan: "Scan", rescan: "Scan again", scanning: "Scanning…",
+    emptyStart: "Click Scan to begin. Scanning is read-only and deletes nothing.",
+    emptyNone: "Nothing significant was found.", emptyFilter: "No items match the filter.",
+    items: (n) => (n === 1 ? "1 item" : `${n} items`), safe: "safe", caution: "caution",
+    selectGroup: (c) => "Select the whole group " + c, selectItem: (l) => "Select " + l,
+    regen: "To get it back: ", reveal: "Show in Finder",
+    today: "modified today", daysAgo: (n) => (n === 1 ? "modified 1 day ago" : `modified ${n} days ago`),
+    monthsAgo: (n) => (n === 1 ? "modified 1 month ago" : `modified ${n} months ago`),
+    yearsAgo: (n) => (n === 1 ? "modified 1 year ago" : `modified ${n} years ago`),
+    selected: (n, s) => `${n === 1 ? "1 item" : n + " items"} selected — ${s}`, selectedNone: "Nothing selected",
+    resultTitle: "Cleanup result", freed: (s) => `Free space went up by ${s}. `,
+    deletedCount: (a, b) => `Deleted ${a} of ${b} items.`,
+    notDeleted: "Items not fully deleted (usually because the app is running or macOS protects them):",
+    skipped: "skipped", errors: (n) => (n === 1 ? "1 error" : `${n} errors`),
+    confirmSummary: (n, s) => `${n === 1 ? "1 item" : n + " items"}, ${s} in total.`,
+    andMore: (n) => `… and ${n} more`,
+    confirmWarn: (n) => `${n === 1 ? "1 item is" : n + " items are"} marked “caution” (simulators, emulators, archives, Trash…) — the data inside cannot be recreated.`,
+    badSession: "This session is invalid or has expired. Open Disk Cleaner again from the app (or run server.py again).",
+    stopped: "Disk Cleaner has stopped — open the app again.", quitDone: "Disk Cleaner has shut down. You can close this tab.",
+  },
+};
+
+let lang = (() => {
+  let saved = null;
+  try { saved = localStorage.getItem("dc-lang"); } catch { /* không có storage thì dùng mặc định */ }
+  return saved === "en" ? "en" : "vi";   // mặc định tiếng Việt; chọn English ở góc trên
+})();
+
+function t(key, ...args) {
+  const v = I18N[lang][key];
+  return typeof v === "function" ? v(...args) : v;
+}
+
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  $("lang").value = lang;
+  for (const n of document.querySelectorAll("[data-i18n]")) n.textContent = t(n.dataset.i18n);
+  for (const n of document.querySelectorAll("[data-i18n-ph]")) n.placeholder = t(n.dataset.i18nPh);
+  for (const n of document.querySelectorAll("[data-i18n-aria]")) n.setAttribute("aria-label", t(n.dataset.i18nAria));
+  for (const n of document.querySelectorAll("[data-i18n-title]")) n.title = t(n.dataset.i18nTitle);
+}
+
 const st = {
   items: [], state: "idle", home: "", disk: null, lastDeleteAt: 0,
   selected: new Set(), collapsed: new Set(), scannedAt: 0,
@@ -44,10 +127,10 @@ function fmt(bytes) {
 function ago(ts) {
   if (!ts) return "";
   const d = Math.floor((Date.now() / 1000 - ts) / 86400);
-  if (d < 1) return "sửa hôm nay";
-  if (d < 60) return `sửa ${d} ngày trước`;
-  if (d < 730) return `sửa ${Math.floor(d / 30)} tháng trước`;
-  return `sửa ${Math.floor(d / 365)} năm trước`;
+  if (d < 1) return t("today");
+  if (d < 60) return t("daysAgo", d);
+  if (d < 730) return t("monthsAgo", Math.floor(d / 30));
+  return t("yearsAgo", Math.floor(d / 365));
 }
 
 const short = (p) => (st.home && p.startsWith(st.home) ? "~" + p.slice(st.home.length) : p);
@@ -63,7 +146,7 @@ async function api(path, body) {
   if (r.status === 403) {
     clearTimeout(timer);
     document.body.replaceChildren(el("p", { class: "empty",
-      text: "Phiên không hợp lệ hoặc đã hết hạn. Hãy mở lại Disk Cleaner từ ứng dụng (hoặc chạy lại server.py)." }));
+      text: t("badSession") }));
     throw new Error("forbidden");
   }
   return r.json();
@@ -97,11 +180,11 @@ function renderGroups() {
   const items = visibleItems();
   if (!st.items.length) {
     root.replaceChildren(el("p", { class: "empty", text: st.state === "scanning"
-      ? "Đang quét…" : st.scannedAt ? "Không tìm thấy mục nào đáng kể." : "Bấm Quét để bắt đầu. Việc quét chỉ đọc, không xóa gì." }));
+      ? t("scanning") : st.scannedAt ? t("emptyNone") : t("emptyStart") }));
     return;
   }
   if (!items.length) {
-    root.replaceChildren(el("p", { class: "empty", text: "Không có mục nào khớp bộ lọc." }));
+    root.replaceChildren(el("p", { class: "empty", text: t("emptyFilter") }));
     return;
   }
   const groups = new Map();
@@ -118,14 +201,14 @@ function renderGroups() {
     const allSel = list.every((i) => st.selected.has(i.id));
     const someSel = list.some((i) => st.selected.has(i.id));
     const gcb = el("input", { type: "checkbox", checked: allSel, disabled: busy,
-      ariaLabel: "Chọn cả nhóm " + cat,
+      ariaLabel: t("selectGroup", cat),
       onclick: (e) => e.stopPropagation(),
       onchange: (e) => { for (const i of list) e.target.checked ? st.selected.add(i.id) : st.selected.delete(i.id); render(); } });
     gcb.indeterminate = someSel && !allSel;
     const det = el("details", { class: "group", open: !st.collapsed.has(cat),
       ontoggle: (e) => { e.target.open ? st.collapsed.delete(cat) : st.collapsed.add(cat); } },
       el("summary", null, gcb, el("span", { text: cat }),
-        el("span", { class: "count", text: `${list.length} mục` }),
+        el("span", { class: "count", text: t("items", list.length) }),
         el("span", { class: "gsize", text: fmt(total) })));
     for (const i of list) det.append(row(i, busy));
     return det;
@@ -135,15 +218,15 @@ function renderGroups() {
 
 function row(i, busy) {
   const cb = el("input", { type: "checkbox", checked: st.selected.has(i.id), disabled: busy,
-    ariaLabel: "Chọn " + i.label,
+    ariaLabel: t("selectItem", i.label),
     onchange: (e) => { e.target.checked ? st.selected.add(i.id) : st.selected.delete(i.id); render(); } });
-  const hint = "Tạo lại: " + i.regen + (i.note ? " · " + i.note : "");
+  const hint = t("regen") + i.regen + (i.note ? " · " + i.note : "");
   return el("div", { class: "row" }, cb,
     el("div", null,
       el("div", { class: "name" }, el("span", { text: i.label }),
-        el("span", { class: "badge " + i.level, text: i.level === "safe" ? "an toàn" : "cân nhắc" })),
+        el("span", { class: "badge " + i.level, text: t(i.level === "safe" ? "safe" : "caution") })),
       el("div", { class: "path" }, el("span", { text: short(i.path) + "  " }),
-        el("button", { class: "btn link", type: "button", text: "Hiện trong Finder",
+        el("button", { class: "btn link", type: "button", text: t("reveal"),
           onclick: () => api("/api/reveal", { id: i.id }) })),
       el("div", { class: "hint", text: hint })),
     el("div", { class: "size" }, el("span", { text: fmt(i.size) }),
@@ -157,10 +240,10 @@ function selection() {
 
 function renderBar() {
   const { list, size } = selection();
-  $("selInfo").textContent = list.length ? `Đã chọn ${list.length} mục — ${fmt(size)}` : "Chưa chọn mục nào";
+  $("selInfo").textContent = list.length ? t("selected", list.length, fmt(size)) : t("selectedNone");
   $("delBtn").disabled = !list.length || st.state !== "idle";
   $("scanBtn").disabled = st.state !== "idle";
-  $("scanBtn").textContent = st.state === "scanning" ? "Đang quét…" : st.scannedAt ? "Quét lại" : "Quét";
+  $("scanBtn").textContent = t(st.state === "scanning" ? "scanning" : st.scannedAt ? "rescan" : "scan");
 }
 
 function renderResult(ld) {
@@ -169,14 +252,14 @@ function renderResult(ld) {
   const ok = ld.results.filter((r) => r.status === "ok");
   const bad = ld.results.filter((r) => r.status !== "ok");
   const kids = [
-    el("h2", { text: "Kết quả dọn dẹp" }),
-    el("p", null, el("span", { class: "freed", text: `Dung lượng trống tăng ${fmt(ld.freed)}. ` }),
-      el("span", { text: `Đã xóa ${ok.length}/${ld.results.length} mục.` })),
+    el("h2", { text: t("resultTitle") }),
+    el("p", null, el("span", { class: "freed", text: t("freed", fmt(ld.freed)) }),
+      el("span", { text: t("deletedCount", ok.length, ld.results.length) })),
   ];
   if (bad.length) {
-    kids.push(el("p", { class: "muted", text: "Các mục chưa xóa hết (thường do ứng dụng đang chạy hoặc macOS bảo vệ):" }));
+    kids.push(el("p", { class: "muted", text: t("notDeleted") }));
     kids.push(el("ul", null, ...bad.slice(0, 20).map((r) =>
-      el("li", { text: `${short(r.path)} — ${r.status === "skipped" ? "bỏ qua" : r.errorCount + " lỗi"}${r.errors[0] ? ": " + r.errors[0] : ""}` }))));
+      el("li", { text: `${short(r.path)} — ${r.status === "skipped" ? t("skipped") : t("errors", r.errorCount)}${r.errors[0] ? ": " + r.errors[0] : ""}` }))));
   }
   box.replaceChildren(...kids);
   box.hidden = false;
@@ -187,8 +270,8 @@ function render() { renderDisk(); renderGroups(); renderBar(); }
 async function poll() {
   clearTimeout(timer);
   let s;
-  try { s = await api("/api/status"); } catch (e) {
-    if (e.message !== "forbidden") $("progress").textContent = "Disk Cleaner đã tắt — hãy mở lại ứng dụng.";
+  try { s = await api("/api/status?lang=" + lang); } catch (e) {
+    if (e.message !== "forbidden") $("progress").textContent = t("stopped");
     return;
   }
   const ids = new Set(s.items.map((i) => i.id));
@@ -217,14 +300,14 @@ $("selNone").addEventListener("click", () => { st.selected.clear(); render(); })
 $("delBtn").addEventListener("click", () => {
   const { list, size } = selection();
   if (!list.length) return;
-  $("confirmSummary").textContent = `${list.length} mục, tổng cộng ${fmt(size)}.`;
+  $("confirmSummary").textContent = t("confirmSummary", list.length, fmt(size));
   const top = [...list].sort((a, b) => b.size - a.size);
   const lis = top.slice(0, 12).map((i) => el("li", { text: `${fmt(i.size)} — ${short(i.path)}` }));
-  if (top.length > 12) lis.push(el("li", { text: `… và ${top.length - 12} mục khác` }));
+  if (top.length > 12) lis.push(el("li", { text: t("andMore", top.length - 12) }));
   $("confirmList").replaceChildren(...lis);
   const nc = list.filter((i) => i.level === "caution").length;
   $("confirmWarn").hidden = !nc;
-  $("confirmWarn").textContent = nc ? `Có ${nc} mục loại “cân nhắc” (simulator, emulator, archive, Thùng rác…) — dữ liệu bên trong không tự tạo lại được.` : "";
+  $("confirmWarn").textContent = nc ? t("confirmWarn", nc) : "";
   $("confirm").showModal();
 });
 $("confirmCancel").addEventListener("click", () => $("confirm").close());
@@ -238,7 +321,16 @@ $("quitBtn").addEventListener("click", async () => {
   const r = await api("/api/quit", {});
   if (!r.ok) return;
   clearTimeout(timer);
-  document.body.replaceChildren(el("p", { class: "empty", text: "Disk Cleaner đã tắt. Bạn có thể đóng tab này." }));
+  document.body.replaceChildren(el("p", { class: "empty", text: t("quitDone") }));
 });
 
+$("lang").addEventListener("change", (e) => {
+  lang = e.target.value === "en" ? "en" : "vi";
+  try { localStorage.setItem("dc-lang", lang); } catch { /* bỏ qua */ }
+  st.collapsed.clear();   // tên nhóm đổi theo ngôn ngữ
+  applyStaticText();
+  poll();
+});
+
+applyStaticText();
 poll();
