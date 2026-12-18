@@ -180,6 +180,8 @@ KNOWN = [
      "Không khôi phục được sau khi dọn", "Thùng rác", "Tương đương Empty Trash"),
 ]
 
+KNOWN_SELF_PATHS = {k[0] for k in KNOWN if k[1] == "self"}
+
 ELECTRON_SUBDIRS = ["Cache", "Code Cache", "GPUCache", "CachedData", "CachedExtensionVSIXs",
                     "Service Worker/CacheStorage", "Service Worker/ScriptCache",
                     "GraphiteDawnCache", "DawnGraphiteCache", "DawnWebGPUCache", "Crashpad"]
@@ -459,7 +461,10 @@ class Cleaner:
             # không bao giờ xóa nguyên thư mục cấp 1 của HOME/Library, hay thư mục chuẩn của HOME
             if parent == os.path.join(HOME, "Library"):
                 return "thư mục hệ thống của người dùng"
-            if parent == HOME and os.path.basename(p) not in PROJECT_RULES:
+            # ngay dưới HOME chỉ cho phép thư mục artifact của dự án (node_modules…) hoặc
+            # vị trí cache đã khai báo đích danh trong KNOWN (~/.pub-cache, ~/.pnpm-store)
+            if (parent == HOME and os.path.basename(p) not in PROJECT_RULES
+                    and p not in KNOWN_SELF_PATHS):
                 return "thư mục cấp cao nhất của người dùng"
         return None
 
