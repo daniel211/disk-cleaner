@@ -53,7 +53,7 @@ Nên thoát Xcode, Android Studio… trước khi xóa cache của chúng.
 | Nhóm | Ví dụ |
 |---|---|
 | Cache ứng dụng | `~/Library/Caches/*`, cache của app Electron trong `Application Support` |
-| Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, Archives*, thiết bị Simulator* |
+| Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, cache bên trong từng Simulator, Archives*, thiết bị Simulator* |
 | Android & Gradle | `~/.gradle/caches`, wrapper, AVD*, system-images* |
 | Trình quản lý gói | npm, yarn, pnpm, Maven `~/.m2`, CocoaPods, pub, cargo, go, `~/.cache/*` |
 | Công cụ AI | cache của Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; máy ảo của Claude*, gói runtime của Codex*, model Ollama/LM Studio* |
@@ -64,6 +64,9 @@ Nên thoát Xcode, Android Studio… trước khi xóa cache của chúng.
 
 Thư mục có tên dễ nhầm (`build`, `dist`, `target`, `bin`, `obj`) chỉ được liệt kê khi bên cạnh có tệp
 đánh dấu dự án (`build.gradle`, `package.json`, `pom.xml`…) **và** không bị git theo dõi như mã nguồn.
+
+Với iOS Simulator có hai lựa chọn: xóa riêng **cache bên trong** (an toàn — simulator, app và dữ liệu vẫn nguyên)
+hoặc xóa **cả simulator** (cân nhắc). Simulator đang chạy thì tiện ích từ chối xóa.
 
 Với công cụ AI, tiện ích chỉ liệt kê cache và các bản tải về. Lịch sử hội thoại, bộ nhớ (memory), cấu hình và
 thông tin đăng nhập (`~/.claude/projects`, `~/.codex/sessions`…) không bao giờ được liệt kê.

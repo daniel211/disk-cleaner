@@ -52,6 +52,7 @@ EN = {
     "Phải Archive lại; dSYM của bản đã phát hành sẽ mất": "You must archive again; dSYMs of released builds are lost",
     "Simulator tạo lại": "Simulator recreates it",
     "Tạo lại simulator trong Xcode": "Recreate the simulator in Xcode",
+    "Simulator tự tạo lại khi chạy": "The simulator recreates it when it runs",
     "Gradle tải/tạo lại ở lần build sau": "Gradle downloads/recreates it on the next build",
     "Gradle wrapper tải lại bản phân phối": "The Gradle wrapper downloads the distribution again",
     "Gradle tạo lại": "Gradle recreates it",
@@ -96,6 +97,8 @@ EN = {
         "Keep the archive of the build that is live on the Store if you need to symbolicate crashes",
     "Dữ liệu trong emulator sẽ mất": "Data inside the emulator is lost",
     "App và dữ liệu đã cài trong simulator sẽ mất": "Apps and data installed in the simulator are lost",
+    "Giữ nguyên simulator, app và dữ liệu; chỉ xóa được khi simulator đang tắt":
+        "Keeps the simulator, its apps and data; can only be cleared while the simulator is shut down",
     "Artifact từ Nexus nội bộ cần kết nối mạng nội bộ để tải lại":
         "Artifacts from a private Nexus need access to that network to download again",
     "Các gói 'dart pub global activate' phải cài lại": "Packages from 'dart pub global activate' must be reinstalled",
@@ -115,6 +118,7 @@ EN = {
     "nằm ngoài thư mục người dùng": "outside the home folder",
     "đường dẫn chứa symlink": "path goes through a symlink",
     "không còn tồn tại": "no longer exists",
+    "simulator đang chạy": "the simulator is running",
     "thư mục hệ thống của người dùng": "a system folder of the user account",
     "thư mục cấp cao nhất của người dùng": "a top-level folder of the user account",
 
@@ -136,6 +140,8 @@ def tr_label(label: str, lang: str) -> str:
         return label
     if label in EN:
         return EN[label]
+    if label.startswith("Cache trong simulator: "):
+        return "Cache inside simulator: " + label.split(": ", 1)[1]
     head, sep, tail = label.partition(": ")
     return EN[head] + sep + tail if sep and head in EN else label
 

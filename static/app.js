@@ -164,7 +164,9 @@ function visibleItems() {
 function renderDisk() {
   const d = st.disk;
   if (!d) return;
-  const all = st.items.reduce((s, i) => s + i.size, 0);
+  // mục con (cache trong simulator) đã nằm trong dung lượng của mục cha -> không cộng lần nữa
+  const ids = new Set(st.items.map((i) => i.id));
+  const all = st.items.reduce((s, i) => s + (i.within && ids.has(i.within) ? 0 : i.size), 0);
   const safe = st.items.reduce((s, i) => s + (i.level === "safe" ? i.size : 0), 0);
   $("diskFree").textContent = fmt(d.free);
   $("diskUsed").textContent = `${fmt(d.used)} / ${fmt(d.total)}`;
@@ -235,7 +237,8 @@ function row(i, busy) {
 
 function selection() {
   const list = st.items.filter((i) => st.selected.has(i.id));
-  return { list, size: list.reduce((s, i) => s + i.size, 0) };
+  // nếu đã chọn cả simulator thì phần cache bên trong không được cộng thêm
+  return { list, size: list.reduce((s, i) => s + (i.within && st.selected.has(i.within) ? 0 : i.size), 0) };
 }
 
 function renderBar() {

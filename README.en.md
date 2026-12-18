@@ -60,7 +60,7 @@ build folders there. Quit Xcode, Android Studio and similar apps before deleting
 | Group | Examples |
 |---|---|
 | App caches | `~/Library/Caches/*`, Electron app caches under `Application Support` |
-| Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, Archives*, Simulator devices* |
+| Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, caches inside each Simulator, Archives*, Simulator devices* |
 | Android & Gradle | `~/.gradle/caches`, wrapper, AVDs*, system images* |
 | Package managers | npm, yarn, pnpm, Maven `~/.m2`, CocoaPods, pub, cargo, go, `~/.cache/*` |
 | AI tools | caches of Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; the Claude VM image*, Codex runtime packages*, Ollama/LM Studio models* |
@@ -72,6 +72,9 @@ Everything else is **safe**.
 
 Folders with ambiguous names (`build`, `dist`, `target`, `bin`, `obj`) are listed only when a project marker file
 sits next to them (`build.gradle`, `package.json`, `pom.xml`…) **and** git does not track them as source.
+
+For iOS Simulators there are two choices: clear only the **cache inside** one (safe — the simulator, its apps
+and data stay) or delete the **whole simulator** (caution). A simulator that is running is never touched.
 
 For AI tools, only caches and downloaded runtimes are listed. Conversation history, memory, settings and
 credentials (`~/.claude/projects`, `~/.codex/sessions`…) are never listed.

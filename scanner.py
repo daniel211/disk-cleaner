@@ -50,6 +50,7 @@ class Item:
     mode: str = "tree"      # tree: xóa cả thư mục | contents: chỉ xóa nội dung bên trong
     size: int = -1          # byte; -1 = chưa đo
     mtime: float = 0.0
+    within: str = ""        # ID của mục cha chứa mục này (vd cache nằm trong 1 simulator) — tránh cộng trùng
     note: str = ""
 
 
@@ -313,6 +314,21 @@ def _walk_projects(progress) -> list[Item]:
     return found
 
 
+SIM_DEVICES = _home("Library/Developer/CoreSimulator/Devices")
+
+
+def _sim_running(path: str) -> bool:
+    """True nếu path nằm trong một simulator không ở trạng thái tắt (device.plist: state 1 = Shutdown)."""
+    if not path.startswith(SIM_DEVICES + os.sep):
+        return False
+    udid = path[len(SIM_DEVICES) + 1:].split(os.sep, 1)[0]
+    try:
+        with open(os.path.join(SIM_DEVICES, udid, "device.plist"), "rb") as f:
+            return plistlib.load(f).get("state", 1) != 1
+    except Exception:
+        return False
+
+
 def _sim_device_label(dev_dir: str) -> str:
     try:
         with open(os.path.join(dev_dir, "device.plist"), "rb") as f:
@@ -339,12 +355,19 @@ def _collect_known() -> list[Item]:
             out.append(Item(_h(path), path, cat, label, level, regen,
                             mode="contents" if kind == "contents" else "tree", note=note))
 
-    sim = _home("Library/Developer/CoreSimulator/Devices")
-    for e in _listdir(sim):
+    for e in _listdir(SIM_DEVICES):
         if _is_real_dir(e):
-            out.append(Item(_h(e.path), e.path, CAT_XCODE, _sim_device_label(e.path), CAUTION,
+            label = _sim_device_label(e.path)
+            out.append(Item(_h(e.path), e.path, CAT_XCODE, label, CAUTION,
                             "Tạo lại simulator trong Xcode",
                             note="App và dữ liệu đã cài trong simulator sẽ mất"))
+            # cache bên trong simulator: xóa được mà vẫn giữ nguyên simulator, app và dữ liệu
+            cache = os.path.join(e.path, "data", "Library", "Caches")
+            if os.path.isdir(cache) and not os.path.islink(cache):
+                out.append(Item(_h(cache), cache, CAT_XCODE, label.replace("Simulator:", "Cache trong simulator:", 1),
+                                SAFE, "Simulator tự tạo lại khi chạy", mode="contents",
+                                note="Giữ nguyên simulator, app và dữ liệu; chỉ xóa được khi simulator đang tắt",
+                                within=_h(e.path)))
 
     sup = _home("Library/Application Support")
     for app in _listdir(sup):
@@ -457,6 +480,8 @@ class Cleaner:
             return "đường dẫn chứa symlink"
         if not os.path.lexists(p):
             return "không còn tồn tại"
+        if _sim_running(p):
+            return "simulator đang chạy"
         if it.mode == "tree":
             # không bao giờ xóa nguyên thư mục cấp 1 của HOME/Library, hay thư mục chuẩn của HOME
             if parent == os.path.join(HOME, "Library"):
@@ -501,6 +526,8 @@ class Cleaner:
         before = disk_info()["free"]
         results = []
         targets = [self.items[i] for i in ids if i in self.items]  # chỉ nhận ID từ lần quét
+        chosen = {t.id for t in targets}
+        targets = [t for t in targets if t.within not in chosen]  # xóa cả mục cha thì khỏi xóa riêng mục con
         for n, it in enumerate(targets, 1):
             self._set_progress(f"Đang xóa {n}/{len(targets)}: {it.label}")
             reason = self._path_ok(it)
@@ -525,6 +552,9 @@ class Cleaner:
             with self.lock:
                 if status == "ok":
                     self.items.pop(it.id, None)
+                    if it.mode == "tree":  # mục con nằm trong thư mục vừa xóa cũng biến mất
+                        for k in [k for k, v in self.items.items() if v.within == it.id]:
+                            self.items.pop(k)
                 elif status == "partial":
                     it.size = measure(it.path) if os.path.lexists(it.path) else 0
                     if it.size < MIN_SIZE:
