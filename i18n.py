@@ -53,6 +53,11 @@ EN = {
     "Simulator tạo lại": "Simulator recreates it",
     "Tạo lại simulator trong Xcode": "Recreate the simulator in Xcode",
     "Simulator tự tạo lại khi chạy": "The simulator recreates it when it runs",
+    "Tải lại trong Xcode › Settings › Components": "Download again in Xcode › Settings › Components",
+    "Không simulator nào đã dùng runtime này; cần quyền quản trị thì xóa trong Xcode":
+        "No simulator has used this runtime; if admin rights are needed, delete it in Xcode",
+    "runtime đang được simulator dùng hoặc không còn tồn tại": "the runtime is used by a simulator or no longer exists",
+    "simctl không xóa được runtime": "simctl could not delete the runtime",
     "Gradle tải/tạo lại ở lần build sau": "Gradle downloads/recreates it on the next build",
     "Gradle wrapper tải lại bản phân phối": "The Gradle wrapper downloads the distribution again",
     "Gradle tạo lại": "Gradle recreates it",

@@ -60,7 +60,7 @@ build folders there. Quit Xcode, Android Studio and similar apps before deleting
 | Group | Examples |
 |---|---|
 | App caches | `~/Library/Caches/*`, Electron app caches under `Application Support` |
-| Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, caches inside each Simulator, Archives*, Simulator devices* |
+| Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, caches inside each Simulator, Archives*, Simulator devices*, unused Simulator runtimes* |
 | Android & Gradle | `~/.gradle/caches`, wrapper, AVDs*, system images* |
 | Package managers | npm, yarn, pnpm, Maven `~/.m2`, CocoaPods, pub, cargo, go, `~/.cache/*` |
 | AI tools | caches of Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; the Claude VM image*, Codex runtime packages*, Ollama/LM Studio models* |
@@ -75,6 +75,10 @@ sits next to them (`build.gradle`, `package.json`, `pom.xml`…) **and** git doe
 
 For iOS Simulators there are two choices: clear only the **cache inside** one (safe — the simulator, its apps
 and data stay) or delete the **whole simulator** (caution). A simulator that is running is never touched.
+
+**Unused Simulator runtimes** (iOS, watchOS… roughly 7–9 GB each) are listed only when no simulator of that
+runtime has ever been used. They are removed with `xcrun simctl runtime delete`, re-checked right before deletion;
+to get one back, download it in Xcode › Settings › Components.
 
 For AI tools, only caches and downloaded runtimes are listed. Conversation history, memory, settings and
 credentials (`~/.claude/projects`, `~/.codex/sessions`…) are never listed.

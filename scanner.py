@@ -5,7 +5,9 @@ liên quan có thể tự tạo lại (cache, output build, gói phụ thuộc �
 """
 from __future__ import annotations
 
+import calendar
 import hashlib
+import json
 import os
 import plistlib
 import re
@@ -47,9 +49,10 @@ class Item:
     label: str
     level: str
     regen: str
-    mode: str = "tree"      # tree: xóa cả thư mục | contents: chỉ xóa nội dung bên trong
+    mode: str = "tree"      # tree: xóa cả thư mục | contents: chỉ xóa nội dung | runtime: xóa qua simctl
     size: int = -1          # byte; -1 = chưa đo
     mtime: float = 0.0
+    ref: str = ""           # mode "runtime": mã định danh của runtime để xóa qua simctl
     within: str = ""        # ID của mục cha chứa mục này (vd cache nằm trong 1 simulator) — tránh cộng trùng
     note: str = ""
 
@@ -315,6 +318,56 @@ def _walk_projects(progress) -> list[Item]:
 
 
 SIM_DEVICES = _home("Library/Developer/CoreSimulator/Devices")
+XCRUN = "/usr/bin/xcrun"
+SIM_USED_BYTES = 64 * 1024 * 1024   # simulator chưa từng khởi động chỉ chiếm khoảng 18 MB
+_UUID = re.compile(r"[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}")
+
+
+def _simctl_json(*args: str):
+    """Chạy `xcrun simctl … -j`; trả về None nếu không có Xcode hoặc lệnh lỗi."""
+    try:
+        r = subprocess.run([XCRUN, "simctl", *args, "-j"], capture_output=True, text=True, timeout=60)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def _unused_runtimes() -> list[dict]:
+    """Các runtime Simulator (iOS, watchOS…) mà không simulator nào có dữ liệu đang dùng.
+
+    Runtime là ảnh đĩa cấp hệ thống, mỗi cái khoảng 7–9 GB. "Không dùng" = mọi simulator của
+    runtime đó đều chưa từng được dùng (không có lastUsedAt, dữ liệu chỉ vài chục MB mặc định) và
+    đang tắt — Xcode tự tạo sẵn các simulator như vậy cho mỗi runtime. Nếu không đọc được
+    danh sách simulator thì coi như không có runtime nào thừa — thà bỏ sót còn hơn xóa nhầm.
+    """
+    runtimes, devices = _simctl_json("runtime", "list"), _simctl_json("list", "devices")
+    if not isinstance(runtimes, dict) or not isinstance(devices, dict) or "devices" not in devices:
+        return []
+    used = {rid for rid, devs in devices["devices"].items()
+            if any(d.get("state") != "Shutdown" or d.get("lastUsedAt")
+                   or d.get("dataPathSize", 0) >= SIM_USED_BYTES for d in devs)}
+    return [r for r in runtimes.values()
+            if r.get("deletable") and r.get("state") == "Ready"
+            and r.get("runtimeIdentifier") and r["runtimeIdentifier"] not in used
+            and _UUID.fullmatch(str(r.get("identifier", "")))]
+
+
+def _runtime_items() -> list[Item]:
+    out = []
+    for r in _unused_runtimes():
+        platform = r["runtimeIdentifier"].rsplit(".", 1)[-1].split("-", 1)[0]
+        label = f"Runtime {platform} {r.get('version', '?')} ({r.get('build', '?')})"
+        note = "Không simulator nào đã dùng runtime này; cần quyền quản trị thì xóa trong Xcode"
+        mtime = 0.0
+        try:
+            mtime = float(calendar.timegm(time.strptime(str(r.get("lastUsedAt"))[:19], "%Y-%m-%dT%H:%M:%S")))
+        except ValueError:
+            pass
+        out.append(Item(_h("runtime:" + r["identifier"]), r.get("mountPath") or r.get("path") or r["identifier"],
+                        CAT_XCODE, label, CAUTION, "Tải lại trong Xcode › Settings › Components",
+                        mode="runtime", size=int(r.get("sizeBytes", 0)), mtime=mtime, note=note,
+                        ref=r["identifier"]))
+    return out
 
 
 def _sim_running(path: str) -> bool:
@@ -368,6 +421,8 @@ def _collect_known() -> list[Item]:
                                 SAFE, "Simulator tự tạo lại khi chạy", mode="contents",
                                 note="Giữ nguyên simulator, app và dữ liệu; chỉ xóa được khi simulator đang tắt",
                                 within=_h(e.path)))
+
+    out += _runtime_items()
 
     sup = _home("Library/Application Support")
     for app in _listdir(sup):
@@ -452,11 +507,12 @@ class Cleaner:
 
         def work(it: Item):
             nonlocal done
-            it.size = measure(it.path)
-            try:
-                it.mtime = os.lstat(it.path).st_mtime
-            except OSError:
-                pass
+            if it.mode != "runtime":   # runtime đã có dung lượng và ngày dùng cuối do simctl báo
+                it.size = measure(it.path)
+                try:
+                    it.mtime = os.lstat(it.path).st_mtime
+                except OSError:
+                    pass
             with self.lock:
                 done += 1
                 if it.size >= MIN_SIZE:
@@ -522,6 +578,30 @@ class Cleaner:
             except OSError as e:
                 errors.append(f"{os.path.basename(path)}: {e.strerror or e}")
 
+    @staticmethod
+    def _delete_runtime(it: Item, errors: list[str]) -> str:
+        """Xóa runtime qua simctl, sau khi kiểm tra lại rằng nó vẫn không được simulator nào dùng."""
+        if it.ref not in {r["identifier"] for r in _unused_runtimes()}:
+            errors.append("runtime đang được simulator dùng hoặc không còn tồn tại")
+            return "skipped"
+        try:
+            r = subprocess.run([XCRUN, "simctl", "runtime", "delete", it.ref],
+                               capture_output=True, text=True, timeout=300)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            errors.append(f"simctl: {e}")
+            return "partial"
+        fail = (r.stderr or r.stdout or "simctl không xóa được runtime").strip().splitlines()[-1][:200]
+        if r.returncode != 0:
+            errors.append(fail)
+            return "partial"
+        for _ in range(45):   # simctl xóa bất đồng bộ: chờ tới khi runtime biến mất khỏi danh sách
+            listing = _simctl_json("runtime", "list")
+            if isinstance(listing, dict) and all(x.get("identifier") != it.ref for x in listing.values()):
+                return "ok"
+            time.sleep(2)
+        errors.append(fail)
+        return "partial"
+
     def _delete(self, ids: list[str]):
         before = disk_info()["free"]
         results = []
@@ -530,9 +610,11 @@ class Cleaner:
         targets = [t for t in targets if t.within not in chosen]  # xóa cả mục cha thì khỏi xóa riêng mục con
         for n, it in enumerate(targets, 1):
             self._set_progress(f"Đang xóa {n}/{len(targets)}: {it.label}")
-            reason = self._path_ok(it)
             errors: list[str] = []
-            if reason:
+            if it.mode == "runtime":
+                reason = None
+                status = self._delete_runtime(it, errors)
+            elif (reason := self._path_ok(it)):
                 status = "skipped"
                 errors = [reason]
             else:
@@ -555,7 +637,7 @@ class Cleaner:
                     if it.mode == "tree":  # mục con nằm trong thư mục vừa xóa cũng biến mất
                         for k in [k for k, v in self.items.items() if v.within == it.id]:
                             self.items.pop(k)
-                elif status == "partial":
+                elif status == "partial" and it.mode != "runtime":
                     it.size = measure(it.path) if os.path.lexists(it.path) else 0
                     if it.size < MIN_SIZE:
                         self.items.pop(it.id, None)
