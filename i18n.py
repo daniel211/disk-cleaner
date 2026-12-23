@@ -53,6 +53,13 @@ EN = {
     "Simulator tạo lại": "Simulator recreates it",
     "Tạo lại simulator trong Xcode": "Recreate the simulator in Xcode",
     "Simulator tự tạo lại khi chạy": "The simulator recreates it when it runs",
+    "Phiên tự tạo lại khi cần": "The session recreates it when needed",
+    "Phiên đã im hơn 3 ngày; tiện ích từ chối xóa nếu có tệp vừa ghi trong 1 giờ qua":
+        "Session idle for over 3 days; deletion is refused if a file was written in the last hour",
+    "Phiên có thể còn đang dùng — hỏi phiên đó trước khi xóa; tiện ích từ chối xóa nếu có tệp vừa ghi trong 1 giờ qua":
+        "The session may still be using it — ask that session first; deletion is refused if a file was written in the last hour",
+    "phiên Claude đang ghi vào thư mục này": "a Claude session is writing to this folder",
+    "Claude Code — thư mục tạm của phiên": "Claude Code — session scratch folder",
     "Tải lại trong Xcode › Settings › Components": "Download again in Xcode › Settings › Components",
     "Không simulator nào đã dùng runtime này; cần quyền quản trị thì xóa trong Xcode":
         "No simulator has used this runtime; if admin rights are needed, delete it in Xcode",

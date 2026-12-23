@@ -56,7 +56,7 @@ Nên thoát Xcode, Android Studio… trước khi xóa cache của chúng.
 | Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, cache bên trong từng Simulator, Archives*, thiết bị Simulator*, runtime Simulator không dùng* |
 | Android & Gradle | `~/.gradle/caches`, wrapper, AVD*, system-images* |
 | Trình quản lý gói | npm, yarn, pnpm, Maven `~/.m2`, CocoaPods, pub, cargo, go, `~/.cache/*` |
-| Công cụ AI | cache của Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; máy ảo của Claude*, gói runtime của Codex*, model Ollama/LM Studio* |
+| Công cụ AI | cache của Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; thư mục tạm của các phiên Claude Code (*nếu phiên còn mới), máy ảo của Claude*, gói runtime của Codex*, model Ollama/LM Studio* |
 | Trong dự án | `node_modules`, `build`, `dist`, `target`, `.build`, `.dart_tool`, `Pods`, `.gradle`, venv*… |
 | Khác | `~/Library/Logs`, Thùng rác* |
 
@@ -71,6 +71,11 @@ hoặc xóa **cả simulator** (cân nhắc). Simulator đang chạy thì tiện
 **Runtime Simulator không dùng** (iOS, watchOS… mỗi bản khoảng 7–9 GB): chỉ được liệt kê khi không simulator nào
 của runtime đó từng được dùng. Tiện ích xóa bằng `xcrun simctl runtime delete` và kiểm tra lại ngay trước khi xóa;
 cần lại thì tải trong Xcode › Settings › Components.
+
+**Thư mục tạm của các phiên Claude Code** (`/private/tmp/claude-<uid>/s/<phiên>/scratchpad`) có thể phình tới hàng chục GB
+vì chứa bản build thử. Đây là vị trí duy nhất ngoài thư mục người dùng mà tiện ích được phép dọn, và chỉ xóa nội dung
+bên trong. Phiên im hơn 3 ngày được xếp an toàn, phiên mới hơn xếp cân nhắc; thư mục có tệp vừa ghi trong 1 giờ qua
+thì tiện ích từ chối xóa.
 
 Với công cụ AI, tiện ích chỉ liệt kê cache và các bản tải về. Lịch sử hội thoại, bộ nhớ (memory), cấu hình và
 thông tin đăng nhập (`~/.claude/projects`, `~/.codex/sessions`…) không bao giờ được liệt kê.

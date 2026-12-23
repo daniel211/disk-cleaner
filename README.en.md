@@ -63,7 +63,7 @@ build folders there. Quit Xcode, Android Studio and similar apps before deleting
 | Xcode & Simulator | DerivedData, iOS DeviceSupport, Previews, caches inside each Simulator, Archives*, Simulator devices*, unused Simulator runtimes* |
 | Android & Gradle | `~/.gradle/caches`, wrapper, AVDs*, system images* |
 | Package managers | npm, yarn, pnpm, Maven `~/.m2`, CocoaPods, pub, cargo, go, `~/.cache/*` |
-| AI tools | caches of Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; the Claude VM image*, Codex runtime packages*, Ollama/LM Studio models* |
+| AI tools | caches of Claude desktop/Claude Code, Codex, Cursor, Antigravity, Gemini, Copilot; scratch folders of Claude Code sessions (*if the session is recent), the Claude VM image*, Codex runtime packages*, Ollama/LM Studio models* |
 | Inside projects | `node_modules`, `build`, `dist`, `target`, `.build`, `.dart_tool`, `Pods`, `.gradle`, venv*… |
 | Other | `~/Library/Logs`, Trash* |
 
@@ -79,6 +79,11 @@ and data stay) or delete the **whole simulator** (caution). A simulator that is 
 **Unused Simulator runtimes** (iOS, watchOS… roughly 7–9 GB each) are listed only when no simulator of that
 runtime has ever been used. They are removed with `xcrun simctl runtime delete`, re-checked right before deletion;
 to get one back, download it in Xcode › Settings › Components.
+
+**Scratch folders of Claude Code sessions** (`/private/tmp/claude-<uid>/s/<session>/scratchpad`) can grow to tens of GB
+because they hold trial builds. This is the only location outside the home folder the tool may clean, and only the
+contents are removed. Sessions idle for over 3 days are listed as safe, newer ones as caution; a folder with a file
+written in the last hour is never touched.
 
 For AI tools, only caches and downloaded runtimes are listed. Conversation history, memory, settings and
 credentials (`~/.claude/projects`, `~/.codex/sessions`…) are never listed.

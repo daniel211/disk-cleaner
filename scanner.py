@@ -352,6 +352,78 @@ def _unused_runtimes() -> list[dict]:
             and _UUID.fullmatch(str(r.get("identifier", "")))]
 
 
+# Thư mục tạm (scratchpad) của các phiên Claude Code: /private/tmp/claude-<uid>/s/<id>/scratchpad.
+# Đây là vị trí DUY NHẤT ngoài thư mục người dùng mà tiện ích được phép xóa, và chỉ xóa nội dung.
+CLAUDE_TMP = f"/private/tmp/claude-{os.getuid()}/s"
+_CLAUDE_SCRATCH = re.compile(re.escape(CLAUDE_TMP) + r"/[A-Za-z0-9_-]+/scratchpad")
+SCRATCH_IDLE_SAFE = 3 * 86400    # im trên 3 ngày: coi như phiên đã xong
+SCRATCH_BUSY = 3600              # có tệp vừa ghi trong 1 giờ: phiên đang chạy, không xóa
+
+
+def _is_claude_scratch(path: str) -> bool:
+    """True nếu path đúng là thư mục scratchpad thật (không symlink) thuộc về chính người dùng này."""
+    if not _CLAUDE_SCRATCH.fullmatch(path):
+        return False
+    try:
+        for p in (CLAUDE_TMP, os.path.dirname(path), path):
+            st = os.lstat(p)
+            if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+                return False
+    except OSError:
+        return False
+    return os.path.realpath(path) == path
+
+
+def _newest_mtime(path: str, depth: int = 2) -> float:
+    """mtime mới nhất trong vài cấp đầu của path — đủ để ước lượng phiên còn hoạt động không."""
+    newest = 0.0
+    for e in _listdir(path):
+        try:
+            newest = max(newest, e.stat(follow_symlinks=False).st_mtime)
+            if depth > 1 and e.is_dir(follow_symlinks=False):
+                newest = max(newest, _newest_mtime(e.path, depth - 1))
+        except OSError:
+            pass
+    return newest
+
+
+def _recently_written(path: str, within: float, budget: int = 300_000) -> bool:
+    """True nếu trong path có tệp/thư mục vừa được ghi trong `within` giây (duyệt sâu, có giới hạn).
+    Hết giới hạn mà chưa duyệt xong thì trả về True — không chắc thì không xóa."""
+    limit = time.time() - within
+    stack = [path]
+    while stack:
+        for e in _listdir(stack.pop()):
+            budget -= 1
+            if budget < 0:
+                return True
+            try:
+                if e.stat(follow_symlinks=False).st_mtime > limit:
+                    return True
+                if e.is_dir(follow_symlinks=False):
+                    stack.append(e.path)
+            except OSError:
+                pass
+    return False
+
+
+def _claude_scratch_items() -> list[Item]:
+    out = []
+    now = time.time()
+    for sess in _listdir(CLAUDE_TMP):
+        pad = os.path.join(sess.path, "scratchpad")
+        if not _is_claude_scratch(pad) or not _listdir(pad):
+            continue
+        newest = _newest_mtime(pad)
+        idle = now - newest > SCRATCH_IDLE_SAFE
+        note = ("Phiên đã im hơn 3 ngày" if idle else
+                "Phiên có thể còn đang dùng — hỏi phiên đó trước khi xóa") + \
+               "; tiện ích từ chối xóa nếu có tệp vừa ghi trong 1 giờ qua"
+        out.append(Item(_h(pad), pad, CAT_AI, f"Claude Code — thư mục tạm của phiên: {sess.name}",
+                        SAFE if idle else CAUTION, "Phiên tự tạo lại khi cần", mode="contents", note=note))
+    return out
+
+
 def _runtime_items() -> list[Item]:
     out = []
     for r in _unused_runtimes():
@@ -423,6 +495,7 @@ def _collect_known() -> list[Item]:
                                 within=_h(e.path)))
 
     out += _runtime_items()
+    out += _claude_scratch_items()
 
     sup = _home("Library/Application Support")
     for app in _listdir(sup):
@@ -530,6 +603,10 @@ class Cleaner:
         """Kiểm tra lại ngay trước khi xóa. Trả về lý do từ chối, hoặc None nếu ổn."""
         p = os.path.abspath(it.path)
         parent = os.path.dirname(p)
+        if it.mode == "contents" and _is_claude_scratch(p):
+            if _recently_written(p, SCRATCH_BUSY):
+                return "phiên Claude đang ghi vào thư mục này"
+            return None
         if not p.startswith(HOME + os.sep):
             return "nằm ngoài thư mục người dùng"
         if os.path.islink(p) or os.path.realpath(parent) != parent:
